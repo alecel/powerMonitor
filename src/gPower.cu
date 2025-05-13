@@ -34,7 +34,9 @@ string glb_node_name;
 // File with the starting sample timestamp of each device 
 string glb_file_starttime;
 
+static void *threadWork(void * arg);
 
+static float DataOutput();
 
 void *threadWork(void * arg) {
     unsigned int power[MAX_DEVICES];
@@ -139,7 +141,7 @@ float DataOutput() {
    return 0;
 }
 
-int GPowerU_init(string out_dir, string node_name) {	
+int powerMonitor_init(string out_dir, string node_name, string proc_id) {	
    struct timeval start_time;
 
    gettimeofday(&start_time,NULL);
@@ -157,7 +159,13 @@ int GPowerU_init(string out_dir, string node_name) {
    fp_starttime = fopen(glb_file_starttime.c_str(), "w");
    fprintf(fp_starttime,"device;tv_sec;tv_usec\n");
    fclose(fp_starttime);
-    
+
+   FILE *fp_pid;
+   string pid_file = glb_out_dir + "/" + proc_id + ".pid";
+   fp_pid = fopen(pid_file.c_str(), "w");
+   fprintf(fp_pid,"%d", getpid());
+   fclose(fp_pid);
+
    terminate_thread = 0;
    nvResult = nvmlInit();
    if (NVML_SUCCESS != nvResult){
@@ -194,7 +202,7 @@ int GPowerU_init(string out_dir, string node_name) {
 }
 
 
-int GPowerU_end() {
+int powerMonitor_end() {
    terminate_thread = 1;
    pthread_join(thread_sampler, NULL);
    DataOutput();

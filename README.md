@@ -14,10 +14,11 @@ This creates the executable `powerMonitor` in the `bin` directory.
 `powerMonitor` takes a single argument, the name of the direcotry that will be used to store the output files.
 
 ```
-Usage: ./bin/powerMonitor --output-dir <DIR_NAME> 
+Usage: ./bin/powerMonitor --output-dir <DIR_NAME> --proc-id <PROC_ID> 
 
 	-o, --output-dir <DIR>              Write power profile data files to <DIR_NAME>.
-	                                    If <DIR_NAME> does not exist the program creates it
+	                                    If <DIR_NAME> does not exist the program creates it.
+ 	-p, --proc-id <PROC_ID>             The id of the process used to create a file storing its PID
 ```
 
 ## Run

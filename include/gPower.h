@@ -1,9 +1,9 @@
-// 2024 Istituto per le Applicazioni del Calcolo "Mauro Picone"
+// 2025 Istituto per le Applicazioni del Calcolo "Mauro Picone"
 // alessandro.celestini@cnr.it
 
 
-#ifndef GPUPOWERLIB_H_
-#define GPUPOWERLIB_H_
+#ifndef POWERMONITOR_H_
+#define POWERMONITOR_H_
 
 #include <stdio.h>
 #include <pthread.h>
@@ -22,12 +22,9 @@
 
 using namespace std;
 
-void *threadWork(void*);
 
-float DataOutput();
+int powerMonitor_init(string out_dir, string node_name, string proc_id);
 
-int GPowerU_init(string out_dir, string node_name);
-
-int GPowerU_end();
+int powerMonitor_end();
 
 #endif
