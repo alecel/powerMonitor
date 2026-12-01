@@ -1,37 +1,22 @@
+# powerMonitor 2: one C file, built with gcc against the NVML of the CUDA toolkit.
+# CUDA_HOME can be given on the command line, e.g.
+#   make CUDA_HOME=/opt/share/libs/intel/nvidia/cuda-12.3.2
 
-SDIR=src
-ODIR=obj
-IDIR=include
-BDIR=bin
-
-NVCC=nvcc
-CFLAGS= -I$(IDIR) -gencode arch=compute_80,code=sm_80
-LDFLAGS=-lcuda -lnvidia-ml -lpthread -std=c++11
-#LDFLAGS=-lcuda -lcublas -lcudart -lnvidia-ml -lpthread -std=c++11
-
-MKDIR_P=mkdir -p
+CUDA_HOME ?= /usr/local/cuda
+CC      = gcc
+CFLAGS  = -O2 -Wall -Wextra -std=c11 -I$(CUDA_HOME)/include
+# The library in lib64/stubs is needed only to link the program: at run time the libnvidia-ml.so.1 of the driver
+# installed on the node is used
+LDFLAGS = -L$(CUDA_HOME)/lib64/stubs
+LDLIBS  = -lnvidia-ml
 
 .PHONY: all clean
 
-vpath %.cu $(SDIR)
+all: bin/powerMonitor
 
-# Create Directories
-createDir:
-	${MKDIR_P} ${ODIR}
-	${MKDIR_P} ${BDIR}
+bin/powerMonitor: src/powerMonitor.c
+	mkdir -p bin
+	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS) $(LDLIBS)
 
-# Compile C files
-$(ODIR)/%.o : %.cu
-	$(NVCC) $(CFLAGS) -o $@ -c $< 
-
-TARGET=createDir $(BDIR)/powerMonitor
-
-all: $(TARGET)
-
-$(BDIR)/powerMonitor: $(ODIR)/powerMonitor.o $(ODIR)/gPower.o
-	$(NVCC) $(LDFLAGS) -o $@ $^
-
-# Clean files
 clean:
-	rm $(ODIR)/*
-	rm $(BDIR)/*
+	rm -rf bin
